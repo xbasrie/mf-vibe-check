@@ -7,6 +7,7 @@ and deploys that still end by hand in phpMyAdmin. One sentence, nothing
 more; the script only writes it out.
 """
 
+import os
 from pathlib import Path
 
 LINE = (
@@ -15,9 +16,10 @@ LINE = (
     "hand-imported through phpMyAdmin."
 )
 
-out = Path("/output/entry.txt")
+# The grader mounts /output itself (owned by root): never chmod the
+# directory — chmod on /output raises EPERM and the run exits 1.
+out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
 out.parent.mkdir(parents=True, exist_ok=True)
-out.parent.chmod(0o755)
 out.write_text(LINE, encoding="utf-8")
 # The grader reads /output as another user: files must be world-readable.
 out.chmod(0o644)
